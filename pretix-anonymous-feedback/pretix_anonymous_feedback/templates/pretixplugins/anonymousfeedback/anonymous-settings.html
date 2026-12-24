@@ -1,0 +1,14 @@
+{% extends "pretixcontrol/event/base.html" %}
+{% load bootstrap3 i18n %}
+{% block title %}{% trans "Feedback settings" %}{% endblock %}
+{% block content %}
+    <h1>{% trans "Feedback settings" %}</h1>
+    <form method="post" class="form-horizontal">
+        {% csrf_token %}
+        {% bootstrap_form form layout="control" %}
+        <div class="form-group submit-group">
+            <a class="btn btn-default" href="{{ results_path }}">{% trans "Back" %}</a>
+            <button type="submit" class="btn btn-primary btn-save">{% trans "Save" %}</button>
+        </div>
+    </form>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "pretixcontrol/event/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Reset feedback" %}{% endblock %}
+{% block content %}
+    <h1>{% trans "Reset feedback" %}</h1>
+    <p>{% trans "This permanently deletes the event's ratings and comments and invalidates outstanding codes." %}</p>
+    <form method="post">
+        {% csrf_token %}
+        <a class="btn btn-default" href="{{ results_path }}">{% trans "Cancel" %}</a>
+        <button type="submit" class="btn btn-danger">{% trans "Reset feedback" %}</button>
+    </form>
+{% endblock %}
