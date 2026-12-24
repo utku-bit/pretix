@@ -1,0 +1,58 @@
+{% extends "pretixpresale/event/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Anonymous feedback" %}{% endblock %}
+{% block content %}
+    <h1>{% trans "Anonymous feedback" %}</h1>
+    {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+    {% if thanks %}
+        <p>{% trans "Thank you for your feedback." %}</p>
+    {% elif force_login and not grant %}
+        {% if challenge %}
+            <p>{% trans "If your order has a successful entry check-in, you will receive a six-digit code by email." %}</p>
+            <form method="post" action="{{ form_path }}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="verify_code">
+                <input type="hidden" name="challenge" value="{{ challenge }}">
+                <div class="form-group">
+                    <label for="code">{% trans "Verification code" %}</label>
+                    <input type="text" class="form-control" name="code" id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+                </div>
+                <button class="btn btn-primary" type="submit">{% trans "Verify code" %}</button>
+                <a class="btn btn-link" href="{{ form_path }}">{% trans "Request a new code" %}</a>
+            </form>
+        {% else %}
+            <p>{% trans "Use the email address on your order to request a feedback code after checking in." %}</p>
+            <form method="post" action="{{ form_path }}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="request_code">
+                <div class="form-group">
+                    <label for="email">{% trans "Email address" %}</label>
+                    <input type="email" class="form-control" name="email" id="email" autocomplete="email" maxlength="254" value="{{ email }}" required>
+                </div>
+                <button class="btn btn-primary" type="submit">{% trans "Request code" %}</button>
+            </form>
+        {% endif %}
+    {% else %}
+        <p>{% trans "Rate any topic from 1 to 5 stars or leave a comment." %}</p>
+        <form method="post" action="{{ form_path }}">
+            {% csrf_token %}
+            {% if grant %}<input type="hidden" name="grant" value="{{ grant }}">{% endif %}
+            {% for name, label, selected in fields %}
+                <fieldset class="form-group">
+                    <legend>{{ label }}</legend>
+                    {% for score in scores %}
+                        <label class="radio-inline">
+                            <input type="radio" name="{{ name }}" value="{{ score }}"{% if score == selected %} checked{% endif %}>
+                            {% blocktrans count stars=score|add:0 %}{{ stars }} star{% plural %}{{ stars }} stars{% endblocktrans %}
+                        </label>
+                    {% endfor %}
+                </fieldset>
+            {% endfor %}
+            <div class="form-group">
+                <label for="comment">{% trans "Comment" %}</label>
+                <textarea class="form-control" name="comment" id="comment" rows="6" maxlength="{{ max_characters }}">{{ comment }}</textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">{% trans "Send anonymous feedback" %}</button>
+        </form>
+    {% endif %}
+{% endblock %}

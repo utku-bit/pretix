@@ -1,0 +1,36 @@
+{% extends "pretixcontrol/event/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Anonymous feedback" %}{% endblock %}
+{% block content %}
+    <h1>{% trans "Anonymous feedback" %}</h1>
+    <p>
+        <a class="btn btn-default" href="{{ survey_url }}">{% trans "Open survey" %}</a>
+        <a class="btn btn-default" href="{{ settings_path }}">{% trans "Feedback settings" %}</a>
+    </p>
+    <p>{% trans "Responses received" %} <strong>{{ response_count }}</strong></p>
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">{% trans "Topic" %}</th>
+                <th scope="col">{% trans "Ratings" %}</th>
+                <th scope="col">{% trans "Average (out of 5)" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for title, count, average in averages %}
+                <tr>
+                    <th scope="row">{{ title }}</th>
+                    <td>{{ count }}</td>
+                    <td>{% if count %}{{ average|floatformat:1 }}{% else %}–{% endif %}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <h2>{% trans "Comments" %}</h2>
+    {% for comment in comments %}
+        <blockquote>{{ comment|linebreaksbr }}</blockquote>
+    {% empty %}
+        <p>{% trans "There are no comments yet." %}</p>
+    {% endfor %}
+    <p><a class="btn btn-danger" href="{{ reset_path }}">{% trans "Reset feedback" %}</a></p>
+{% endblock %}
